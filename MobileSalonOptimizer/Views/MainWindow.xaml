@@ -1,0 +1,322 @@
+<Window x:Class="MobileSalonOptimizer.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:MobileSalonOptimizer.ViewModels"
+        xmlns:models="clr-namespace:MobileSalonOptimizer.Models"
+        mc:Ignorable="d"
+        Title="📱 Оптимизатор работы салона сотовой связи" 
+        Height="750" Width="1200"
+        WindowStartupLocation="CenterScreen"
+        Background="#F5F5F5">
+    
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+    
+    <Window.Resources>
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="Margin" Value="10"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.3"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <Style x:Key="HeaderTextStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#333333"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+        
+        <Style x:Key="StatBoxStyle" TargetType="Border">
+            <Setter Property="Background" Value="#E3F2FD"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+    </Window.Resources>
+    
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Заголовок -->
+        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Background="#0078D4">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="📱 Система оптимизации работы салона сотовой связи" 
+                               FontSize="24" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="Управление очередью клиентов и распределение операторов" 
+                               FontSize="14" Foreground="#B3E5FC" Margin="0,5,0,0"/>
+                </StackPanel>
+                
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="🔄 Обновить" Command="{Binding RefreshStatisticsCommand}" 
+                            Margin="5" Padding="15,8"/>
+                    <Button Content="✨ Оптимизировать очередь" Command="{Binding OptimizeQueueCommand}" 
+                            Margin="5" Padding="15,8" Background="#4CAF50"/>
+                    <Button Content="📋 Демо данные" Command="{Binding AddDemoClientsCommand}" 
+                            Margin="5" Padding="15,8" Background="#FF9800"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+        
+        <!-- Основной контент -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="350"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="300"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- Левая панель: Добавление клиента -->
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="➕ Добавить клиента" Style="{StaticResource HeaderTextStyle}"/>
+                    
+                    <StackPanel>
+                        <TextBlock Text="ФИО клиента:" Margin="0,10,0,5" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding NewClientName, UpdateSourceTrigger=PropertyChanged}" 
+                                 Margin="0,0,0,10"/>
+                        
+                        <TextBlock Text="Телефон:" Margin="0,5,0,5" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding NewClientPhone, UpdateSourceTrigger=PropertyChanged}" 
+                                 Margin="0,0,0,10"/>
+                        
+                        <TextBlock Text="Тип услуги:" Margin="0,5,0,5" FontWeight="SemiBold"/>
+                        <ComboBox SelectedItem="{Binding SelectedServiceType}" Margin="0,0,0,10">
+                            <ComboBox.ItemsSource>
+                                <x:Array Type="models:ServiceType">
+                                    <models:ServiceType>Connection</models:ServiceType>
+                                    <models:ServiceType>Consultation</models:ServiceType>
+                                    <models:ServiceType>Repair</models:ServiceType>
+                                    <models:ServiceType>SIMCardReplacement</models:ServiceType>
+                                    <models:ServiceType>TariffChange</models:ServiceType>
+                                    <models:ServiceType>DeviceSetup</models:ServiceType>
+                                    <models:ServiceType>Other</models:ServiceType>
+                                </x:Array>
+                            </ComboBox.ItemsSource>
+                        </ComboBox>
+                        
+                        <TextBlock Text="Приоритет:" Margin="0,5,0,5" FontWeight="SemiBold"/>
+                        <ComboBox SelectedItem="{Binding SelectedPriority}" Margin="0,0,0,10">
+                            <ComboBox.ItemsSource>
+                                <x:Array Type="models:PriorityLevel">
+                                    <models:PriorityLevel>Low</models:PriorityLevel>
+                                    <models:PriorityLevel>Normal</models:PriorityLevel>
+                                    <models:PriorityLevel>High</models:PriorityLevel>
+                                    <models:PriorityLevel>VIP</models:PriorityLevel>
+                                </x:Array>
+                            </ComboBox.ItemsSource>
+                        </ComboBox>
+                        
+                        <TextBlock Text="Время обслуживания (мин):" Margin="0,5,0,5" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding EstimatedDuration, UpdateSourceTrigger=PropertyChanged}" 
+                                 Margin="0,0,0,15"/>
+                        
+                        <Button Content="Добавить в очередь" Command="{Binding AddClientCommand}" 
+                                HorizontalAlignment="Stretch" Padding="15,10" FontSize="14"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            
+            <!-- Центральная панель: Очередь -->
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}" Margin="10">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="📋 Очередь клиентов" Style="{StaticResource HeaderTextStyle}"/>
+                    
+                    <DataGrid ItemsSource="{Binding ClientQueue}" 
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              IsReadOnly="True"
+                              SelectionMode="Single"
+                              SelectedItem="{Binding SelectedClient}"
+                              GridLinesVisibility="Horizontal"
+                              BorderThickness="0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="40"/>
+                            <DataGridTextColumn Header="Клиент" Binding="{Binding Name}" Width="120"/>
+                            <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="110"/>
+                            <DataGridTextColumn Header="Услуга" Binding="{Binding RequestedService}" Width="100"/>
+                            <DataGridTextColumn Header="Приоритет" Binding="{Binding Priority}" Width="70"/>
+                            <DataGridTextColumn Header="Время прибытия" Binding="{Binding ArrivalTime, StringFormat={}{0:HH:mm}}" Width="90"/>
+                            <DataGridTextColumn Header="Оператор" Binding="{Binding AssignedOperator}" Width="100"/>
+                            <DataGridTemplateColumn Header="Действия" Width="180">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="▶️" ToolTip="Начать обслуживание" 
+                                                    Command="{Binding DataContext.AssignToOperatorCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" 
+                                                    CommandParameter="{Binding}"
+                                                    Margin="2" Padding="5,2"
+                                                    Visibility="{Binding IsServed, Converter={StaticResource BoolToVisConverter}, FallbackValue=Visible}"/>
+                                            <Button Content="✅" ToolTip="Завершить обслуживание" 
+                                                    Command="{Binding DataContext.MarkAsServedCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" 
+                                                    CommandParameter="{Binding}"
+                                                    Margin="2" Padding="5,2"/>
+                                            <Button Content="❌" ToolTip="Удалить из очереди" 
+                                                    Command="{Binding DataContext.RemoveClientCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" 
+                                                    CommandParameter="{Binding}"
+                                                    Margin="2" Padding="5,2" Background="#F44336"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+            
+            <!-- Правая панель: Статистика и операторы -->
+            <StackPanel Grid.Column="2">
+                <!-- Статистика -->
+                <Border Style="{StaticResource CardStyle}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="📊 Статистика" Style="{StaticResource HeaderTextStyle}"/>
+                        
+                        <StackPanel>
+                            <Border Style="{StaticResource StatBoxStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="В очереди:" FontSize="12" Foreground="#666"/>
+                                    <TextBlock Text="{Binding Statistics.TotalClientsInQueue}" 
+                                               FontSize="24" FontWeight="Bold" Foreground="#0078D4"/>
+                                </StackPanel>
+                            </Border>
+                            
+                            <Border Style="{StaticResource StatBoxStyle}" Background="#E8F5E9">
+                                <StackPanel>
+                                    <TextBlock Text="Обслужено сегодня:" FontSize="12" Foreground="#666"/>
+                                    <TextBlock Text="{Binding Statistics.ClientsServedToday}" 
+                                               FontSize="24" FontWeight="Bold" Foreground="#4CAF50"/>
+                                </StackPanel>
+                            </Border>
+                            
+                            <Border Style="{StaticResource StatBoxStyle}" Background="#FFF3E0">
+                                <StackPanel>
+                                    <TextBlock Text="Среднее ожидание (мин):" FontSize="12" Foreground="#666"/>
+                                    <TextBlock Text="{Binding Statistics.AverageWaitTimeMinutes}" 
+                                               FontSize="24" FontWeight="Bold" Foreground="#FF9800"/>
+                                </StackPanel>
+                            </Border>
+                            
+                            <Border Style="{StaticResource StatBoxStyle}" Background="#F3E5F5">
+                                <StackPanel>
+                                    <TextBlock Text="Среднее время обслуживания:" FontSize="12" Foreground="#666"/>
+                                    <TextBlock Text="{Binding Statistics.AverageServiceDurationMinutes, StringFormat={}{0:F1}}" 
+                                               FontSize="24" FontWeight="Bold" Foreground="#9C27B0"/>
+                                </StackPanel>
+                            </Border>
+                            
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <Border Grid.Column="0" Background="#C8E6C9" CornerRadius="5" Padding="10" Margin="2">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="🟢 Свободны" FontSize="11"/>
+                                        <TextBlock Text="{Binding Statistics.OperatorsAvailable}" 
+                                                   FontSize="20" FontWeight="Bold" Foreground="#2E7D32"/>
+                                    </StackPanel>
+                                </Border>
+                                
+                                <Border Grid.Column="1" Background="#FFCDD2" CornerRadius="5" Padding="10" Margin="2">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="🔴 Заняты" FontSize="11"/>
+                                        <TextBlock Text="{Binding Statistics.OperatorsBusy}" 
+                                                   FontSize="20" FontWeight="Bold" Foreground="#C62828"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                
+                <!-- Операторы -->
+                <Border Style="{StaticResource CardStyle}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="👥 Операторы" Style="{StaticResource HeaderTextStyle}"/>
+                        
+                        <ItemsControl ItemsSource="{Binding Operators}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{Binding IsAvailable, Converter={StaticResource BoolToColorConverter}, FallbackValue=#E3F2FD}" 
+                                            CornerRadius="5" Padding="10" Margin="0,5">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14"/>
+                                            <TextBlock Text="{Binding Id}" FontSize="11" Foreground="#666"/>
+                                            <TextBlock FontSize="11" Margin="0,5,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="🟢 Свободен"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsAvailable}" Value="False">
+                                                                <Setter Property="Text" Value="🔴 Обслуживает клиента"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding TotalClientsServed, StringFormat='Обслужено: {0}'}" 
+                                                       FontSize="11" Foreground="#666" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DockPanel>
+                </Border>
+                
+                <!-- Рекомендации -->
+                <Border Style="{StaticResource CardStyle}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="💡 Рекомендации" Style="{StaticResource HeaderTextStyle}"/>
+                        
+                        <ItemsControl ItemsSource="{Binding Recommendations}" MaxHeight="200">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#FFF9C4" CornerRadius="5" Padding="10" Margin="0,3">
+                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12"/>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+        
+        <!-- Подвал -->
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Background="#ECEFF1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <TextBlock Grid.Column="0" Text="Последнее обновление: " VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="0" Text="{Binding Statistics.LastUpdated, StringFormat={}{0:dd.MM.yyyy HH:mm:ss}}" 
+                           Margin="150,0,0,0" VerticalAlignment="Center" FontWeight="Bold"/>
+                
+                <TextBlock Grid.Column="1" Text="© 2024 Система оптимизации салона связи" 
+                           Foreground="#666" FontStyle="Italic"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

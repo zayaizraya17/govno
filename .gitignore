@@ -1,0 +1,46 @@
+```
+# Build artifacts
+*.dll
+*.exe
+*.pdb
+*.config
+bin/
+obj/
+Debug/
+Release/
+x64/
+x86/
+*.user
+*.userosscache
+*.suo
+*.userprefs
+project.lock.json
+
+# Dependencies
+packages/
+node_modules/
+bower_components/
+
+# Logs
+*.log
+*.bak
+
+# Environment specific settings
+.vs/
+.vscode/
+*.user
+*.userosscache
+*.suo
+*.userprefs
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+```
